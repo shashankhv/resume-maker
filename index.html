@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resume Maker</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" crossorigin="anonymous"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" crossorigin="anonymous"></script>
+    <!-- Fallback CDN -->
+    <script>
+      // Check if libraries loaded, if not try alternative CDN
+      window.addEventListener('load', function() {
+        setTimeout(function() {
+          if (!window.html2canvas) {
+            console.log('Loading html2canvas from alternative CDN...');
+            var script = document.createElement('script');
+            script.src = 'https://unpkg.com/html2canvas@1.4.1/dist/html2canvas.min.js';
+            document.head.appendChild(script);
+          }
+          if (!window.jspdf) {
+            console.log('Loading jsPDF from alternative CDN...');
+            var script = document.createElement('script');
+            script.src = 'https://unpkg.com/jspdf@2.5.1/dist/jspdf.umd.min.js';
+            document.head.appendChild(script);
+          }
+        }, 1000);
+      });
+    </script>
+</head>
+<body>
+    <div class="app">
+        <!-- Navigation -->
+        <nav class="nav">
+            <div class="container flex items-center justify-between py-16">
+                <h1 class="text-2xl font-semibold">Resume Maker</h1>
+                <div class="nav-tabs">
+                    <button id="editorTab" class="btn btn--primary nav-tab active">Editor</button>
+                    <button id="previewTab" class="btn btn--secondary nav-tab">Preview</button>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Editor View -->
+        <div id="editorView" class="view active">
+            <div class="container py-16">
+                <div class="editor-grid">
+                    <!-- Personal Information -->
+                    <section class="card editor-section">
+                        <div class="card__header">
+                            <h2>Personal Information</h2>
+                        </div>
+                        <div class="card__body">
+                            <div class="form-group">
+                                <label class="form-label" for="fullName">Full Name</label>
+                                <input type="text" id="fullName" class="form-control" placeholder="Enter your full name">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="phone">Phone</label>
+                                <input type="text" id="phone" class="form-control" placeholder="(555) 123-4567">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="email">Email</label>
+                                <input type="email" id="email" class="form-control" placeholder="your.email@example.com">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="linkedin">LinkedIn/GitHub</label>
+                                <input type="text" id="linkedin" class="form-control" placeholder="GitHub • LinkedIn Profile">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="location">Location</label>
+                                <input type="text" id="location" class="form-control" placeholder="City, State">
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Education Section -->
+                    <section class="card editor-section">
+                        <div class="card__header">
+                            <div class="flex items-center justify-between">
+                                <h2>Education</h2>
+                                <button id="addEducation" class="btn btn--sm btn--primary">Add Education</button>
+                            </div>
+                        </div>
+                        <div class="card__body">
+                            <div id="educationList" class="dynamic-list"></div>
+                        </div>
+                    </section>
+
+                    <!-- Experience Section -->
+                    <section class="card editor-section">
+                        <div class="card__header">
+                            <div class="flex items-center justify-between">
+                                <h2>Professional Experience</h2>
+                                <button id="addExperience" class="btn btn--sm btn--primary">Add Experience</button>
+                            </div>
+                        </div>
+                        <div class="card__body">
+                            <div id="experienceList" class="dynamic-list"></div>
+                        </div>
+                    </section>
+
+                    <!-- Projects Section -->
+                    <section class="card editor-section">
+                        <div class="card__header">
+                            <div class="flex items-center justify-between">
+                                <h2>Key Projects</h2>
+                                <button id="addProject" class="btn btn--sm btn--primary">Add Project</button>
+                            </div>
+                        </div>
+                        <div class="card__body">
+                            <div id="projectsList" class="dynamic-list"></div>
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </div>
+
+        <!-- Preview View -->
+        <div id="previewView" class="view">
+            <div class="preview-container">
+                <!-- PDF Download Button -->
+                <div class="preview-actions">
+                    <div class="container flex items-center justify-center py-16 gap-16">
+                        <button id="downloadPDF" class="btn btn--lg btn--primary">📄 Download PDF</button>
+                        <button id="printResume" class="btn btn--lg btn--secondary">🖨️ Print Resume</button>
+                        <button id="testLibraries" class="btn btn--sm btn--outline">🔍 Test Libraries</button>
+                    </div>
+                </div>
+
+                <div id="resumePreview" class="resume-preview">
+                    <!-- Page 1 -->
+                    <div class="resume-page" id="page1">
+                        <div class="resume-content">
+                            <!-- Header -->
+                            <header class="resume-header">
+                                <h1 class="resume-name" id="previewName">John Doe</h1>
+                                <div class="resume-contact">
+                                    <div id="previewContact">email@example.com • (555) 123-4567</div>
+                                    <div id="previewLinkedIn">GitHub • LinkedIn Profile</div>
+                                </div>
+                            </header>
+
+                            <!-- Education -->
+                            <section class="resume-section">
+                                <h2 class="section-title">EDUCATION</h2>
+                                <div id="previewEducationPage1" class="resume-items"></div>
+                            </section>
+
+                            <!-- Professional Experience -->
+                            <section class="resume-section">
+                                <h2 class="section-title">PROFESSIONAL EXPERIENCE</h2>
+                                <div id="previewExperiencePage1" class="resume-items"></div>
+                            </section>
+                        </div>
+                    </div>
+
+                    <!-- Page 2 -->
+                    <div class="resume-page" id="page2">
+                        <div class="resume-content">
+                            <!-- Continued Experience -->
+                            <section class="resume-section">
+                                <div id="previewExperiencePage2" class="resume-items"></div>
+                            </section>
+
+                            <!-- Projects -->
+                            <section class="resume-section">
+                                <h2 class="section-title">KEY PROJECTS</h2>
+                                <div id="previewProjects" class="resume-items"></div>
+                            </section>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
